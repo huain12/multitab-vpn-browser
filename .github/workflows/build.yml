@@ -32,8 +32,10 @@ jobs:
         run: |
           APP_GRADLE="$PROJECT_DIR/app/build.gradle.kts"
           if grep -q 'java\.util\.Properties' "$APP_GRADLE"; then
-            sed -i 's/java\.util\.Properties/Properties/g' "$APP_GRADLE"
-            sed -i '1i import java.util.Properties' "$APP_GRADLE"
+            sed -i '/^import /!s/java\.util\.Properties/Properties/g' "$APP_GRADLE"
+            if ! grep -q '^import java\.util\.Properties' "$APP_GRADLE"; then
+              sed -i '1i import java.util.Properties' "$APP_GRADLE"
+            fi
             echo "Patched $APP_GRADLE:"
             grep -n 'Properties' "$APP_GRADLE" || true
           fi
