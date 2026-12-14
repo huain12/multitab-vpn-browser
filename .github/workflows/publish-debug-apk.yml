@@ -1,0 +1,30 @@
+name: Publish Debug APK Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifact from build run
+        uses: actions/download-artifact@v4
+        with:
+          name: app-debug-apk
+          run-id: 49400179480
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: artifact
+      - name: Create release with APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ls -R artifact
+          APK=$(find artifact -name '*.apk' | head -n 1)
+          echo "APK file: $APK"
+          test -n "$APK"
+          TAG="debug-apk-49400179480"
+          gh release create "$TAG" "$APK" --repo huain12/multitab-vpn-browser --title "Debug APK (run 49400179480)" --notes "app-debug-apk artifact from GitHub Actions run 49400179480." || gh release upload "$TAG" "$APK" --repo huain12/multitab-vpn-browser --clobber
