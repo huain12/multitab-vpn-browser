@@ -2,6 +2,11 @@ name: Publish Debug APK Release
 
 on:
   workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Build workflow run ID containing app-debug-apk artifact'
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -15,9 +20,10 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: app-debug-apk
-          run-id: 49400179480
+          run-id: ${{ inputs.run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: artifact
+
       - name: Create release with APK
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -26,5 +32,5 @@ jobs:
           APK=$(find artifact -name '*.apk' | head -n 1)
           echo "APK file: $APK"
           test -n "$APK"
-          TAG="debug-apk-49400179480"
-          gh release create "$TAG" "$APK" --repo huain12/multitab-vpn-browser --title "Debug APK (run 49400179480)" --notes "app-debug-apk artifact from GitHub Actions run 49400179480." || gh release upload "$TAG" "$APK" --repo huain12/multitab-vpn-browser --clobber
+          TAG="debug-apk-${{ inputs.run_id }}"
+          gh release create "$TAG" "$APK" --repo huain12/multitab-vpn-browser --title "Debug APK (run ${{ inputs.run_id }})" --notes "app-debug-apk artifact from build run ${{ inputs.run_id }}. Universal debug APK, no ABI splits."
