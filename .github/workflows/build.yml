@@ -28,6 +28,16 @@ jobs:
           ls -la "$PROJECT_DIR"
           chmod +x "$GRADLEW"
 
+      - name: Patch Properties reference in app build script
+        run: |
+          APP_GRADLE="$PROJECT_DIR/app/build.gradle.kts"
+          if grep -q 'java\.util\.Properties' "$APP_GRADLE"; then
+            sed -i 's/java\.util\.Properties/Properties/g' "$APP_GRADLE"
+            sed -i '1i import java.util.Properties' "$APP_GRADLE"
+            echo "Patched $APP_GRADLE:"
+            grep -n 'Properties' "$APP_GRADLE" || true
+          fi
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
