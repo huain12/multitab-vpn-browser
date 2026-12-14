@@ -43,6 +43,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
+          cache-dependency-path: |
+            extracted/**/build.gradle.kts
+            extracted/**/settings.gradle.kts
+            extracted/**/gradle.properties
+            extracted/**/libs.versions.toml
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
@@ -53,7 +59,17 @@ jobs:
       - name: Build debug APK
         run: |
           cd "$PROJECT_DIR"
-          ./gradlew :app:assembleDebug --stacktrace
+          for attempt in 1 2 3; do
+            echo "Build attempt $attempt"
+            if ./gradlew :app:assembleDebug --stacktrace; then
+              exit 0
+            fi
+            if [ "$attempt" = "3" ]; then
+              exit 1
+            fi
+            echo "Build failed, retrying in 60 seconds..."
+            sleep 60
+          done
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
